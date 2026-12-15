@@ -65,8 +65,10 @@ jobs:
         working-directory: src
         run: |
           export CROSS_COMPILE=aarch64-linux-gnu-
-          # 老版本 edk2 在新 GCC 下偶发 -Werror 报错，统一降级为警告
-          sed -i 's/-Werror/-Wno-error/g' BaseTools/Conf/tools_def.template
+          # 老版本 edk2 在新 GCC 下偶发 -Werror 报错，统一降级为警告（路径可能在子模块里）
+          TD="$(find . -name tools_def.template | head -n 1 || true)"
+          echo "tools_def.template: ${TD}"
+          if [ -n "${TD}" ]; then sed -i 's/-Werror/-Wno-error/g' "${TD}"; fi
           ./build.sh -d joan -r "${{ github.event.inputs.release_mode }}"
           ls -l boot-joan.img
 
