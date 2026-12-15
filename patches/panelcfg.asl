@@ -88,16 +88,13 @@ Name (PCFG, Buffer(){"
 </DSITermSequence>
 <Group id='Backlight Configuration'>
  <BacklightType>3</BacklightType>
-    <BacklightPmicControlType>2</BacklightPmicControlType>
     <BacklightSteps>100</BacklightSteps>
-    <BacklightPMICBankSelect>15</BacklightPMICBankSelect>
-    <BacklightPMICPWMFrequency>600000</BacklightPMICPWMFrequency>
     <BacklightDefault>80</BacklightDefault>
     <BacklightLowPower>40</BacklightLowPower>
     <PMIPowerPmicNumber>1</PMIPowerPmicNumber>
     <PMIPowerPmicModel>21</PMIPowerPmicModel>
     <PMIPowerConfig>1</PMIPowerConfig>
-    <BrightnessMinLuminance>3230</BrightnessMinLuminance>
-    <BrightnessMaxLuminance>4300000</BrightnessMaxLuminance>
+    <BacklightMinLuminance>3230</BacklightMinLuminance>
+    <BacklightMaxLuminance>4300000</BacklightMaxLuminance>
 </Group>
 "})
