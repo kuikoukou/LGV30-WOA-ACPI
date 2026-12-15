@@ -1,0 +1,38 @@
+name: fetch-8998-drivers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "1. 稀疏克隆 WOA-Drivers 的 MSM8998 部分"
+        run: |
+          git clone --filter=blob:none --no-checkout --depth 1 https://github.com/edk2-porting/WOA-Drivers.git wd
+          cd wd
+          git sparse-checkout init --cone
+          git sparse-checkout set components/MSM8998
+          git checkout
+          du -sh components/MSM8998
+
+      - name: "2. 打包"
+        run: |
+          cd wd
+          zip -qr ../lgv30-8998-drivers.zip components/MSM8998
+          cd ..
+          ls -lh lgv30-8998-drivers.zip
+          unzip -l lgv30-8998-drivers.zip | tail -n 3
+
+      - name: "3. 发布 Release"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: drivers-8998-v1
+          name: "MSM8998 Drivers (WOA-Drivers snapshot)"
+          body: |
+            LG V30 / MSM8998 平台驱动原样快照，取自 edk2-porting/WOA-Drivers main 分支的 components/MSM8998。
+            含 GPU(qcdx8998) / HexagonLoader / Bluetooth / FuelGauge / minimal / Subsys。
+          files: lgv30-8998-drivers.zip
