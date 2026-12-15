@@ -1,0 +1,81 @@
+name: build-boot-joan
+
+# LG V30 (joan) UEFI 云编译：套用 ACPI 修改 -> 编译 DSDT -> 生成 boot-joan.img
+# 触发方式：Actions 页面 -> build-boot-joan -> Run workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_mode:
+        description: "构建模式: RELEASE 或 DEBUG"
+        required: false
+        default: "RELEASE"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    steps:
+      - name: "1. 取出补丁"
+        uses: actions/checkout@v4
+
+      - name: "2. 安装依赖"
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential uuid-dev nasm python3 \
+            gcc-aarch64-linux-gnu gettext git bison flex m4
+
+      - name: "3. 编译新版 iasl (ACPICA)"
+        run: |
+          git clone --depth 1 https://github.com/acpica/acpica.git iasl-src
+          make -C iasl-src/generate/unix -j"$(nproc)" iasl
+          echo "$PWD/iasl-src/generate/unix/bin" >> "$GITHUB_PATH"
+          iasl -v | head -5
+
+      - name: "4. 拉取 edk2-msm8998 与全部子模块"
+        run: |
+          git clone --depth 1 --branch new https://github.com/edk2-porting/edk2-msm8998.git src
+          cd src
+          git submodule update --init --recursive --depth 1
+          git log -1 --oneline
+
+      - name: "5. 套用 ACPI 修改"
+        run: |
+          set -e
+          J=src/Platforms/Msm8998ACPI/joan
+          P=src/Platforms/Msm8998Pkg/Device/lg/joan
+          cp -v patches/dsdt.asl        "$J/dsdt.asl"
+          cp -v patches/panelcfg.asl    "$J/panelcfg.asl"
+          cp -v patches/cust_touch.asl  "$J/cust_touch.asl"
+          cp -v patches/cust_audio.asl  "$J/cust_audio.asl"
+          cp -v patches/joan.fdf        "$P/joan.fdf"
+          echo "--- 确认 HP 假电池 SSDT 已剔除 ---"
+          grep -n "hp-envy-x2-ssdt" "$P/joan.fdf" || true
+
+      - name: "6. 编译 DSDT (必须 0 Error)"
+        run: |
+          iasl -I src/Platforms/Msm8998ACPI/joan \
+               -p src/Platforms/Msm8998ACPI/joan/dsdt.aml \
+               src/Platforms/Msm8998ACPI/joan/dsdt.asl
+          ls -l src/Platforms/Msm8998ACPI/joan/dsdt.aml
+
+      - name: "7. 编译 UEFI 并生成 boot-joan.img"
+        working-directory: src
+        run: |
+          export CROSS_COMPILE=aarch64-linux-gnu-
+          # 老版本 edk2 在新 GCC 下偶发 -Werror 报错，统一降级为警告
+          sed -i 's/-Werror/-Wno-error/g' BaseTools/Conf/tools_def.template
+          ./build.sh -d joan -r "${{ github.event.inputs.release_mode }}"
+          ls -l boot-joan.img
+
+      - name: "8. 上传产物"
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-joan-${{ github.event.inputs.release_mode }}
+          path: |
+            src/boot-joan.img
+            src/Platforms/Msm8998ACPI/joan/dsdt.aml
+          if-no-files-found: error
+          retention-days: 30
