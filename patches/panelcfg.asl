@@ -76,6 +76,7 @@ Name (PCFG, Buffer(){"
  39 E7 00
  FF 46
  05 29
+ 39 51 26
 </DSIInitSequence>
 <DSIUsePostPanelOn>False</DSIUsePostPanelOn>
 <DSIPostInitSequence>
@@ -87,7 +88,7 @@ Name (PCFG, Buffer(){"
  05 10
 </DSITermSequence>
 <Group id='Backlight Configuration'>
- <BacklightType>3</BacklightType>
+ <BacklightType>1</BacklightType>
     <BacklightPmicControlType>2</BacklightPmicControlType>
     <BacklightSteps>100</BacklightSteps>
     <BacklightPMICBankSelect>15</BacklightPMICBankSelect>
