@@ -81852,7 +81852,7 @@ DefinitionBlock ("", "DSDT", 2, "QCOM", "SDM835", 0x00000003)
                 Return (RBUF) /* \_SB_.GPU0.DITH.RBUF */
             }
 
-            Method (BLCP, 1, Serialized)
+                        Method (BLCP, 1, Serialized)
             {
                 Name (RBUF, Buffer (0x0100){})
                 Local0 = Zero
@@ -81862,33 +81862,41 @@ DefinitionBlock ("", "DSDT", 2, "QCOM", "SDM835", 0x00000003)
                 Local0 += One
                 CreateField (RBUF, (Local0 * 0x08), 0x08, PKDS)
                 Local0 += One
-                CreateField (RBUF, (Local0 * 0x08), 0x08, PKLV)
+                CreateField (RBUF, (Local0 * 0x08), 0x08, PKUB)
+                Local0 += One
+                CreateField (RBUF, (Local0 * 0x08), 0x08, PKLB)
                 Local0 += One
                 Name (BON, Buffer (0x03)
                 {
-                     0x39, 0x53, 0x24                                 // 9S$
+                     0x39, 0x53, 0x24
                 })
                 CreateField (RBUF, (Local0 * 0x08), 0x20, PKH2)
                 Local0 += 0x04
                 CreateField (RBUF, (Local0 * 0x08), 0x20, PKP2)
                 PKH2 = SizeOf (BON)
-                PKP2 = BON /* \_SB_.GPU0.BLCP.BON_ */
+                PKP2 = BON
                 Local0 += SizeOf (BON)
                 CreateDWordField (RBUF, (Local0 * 0x08), EOF)
-                //
-                // SW43402 实机调光：MIPI DSI DCS Short Write (0x15)，寄存器 0x51，
-                // 单字节亮度值。0 % -> 0x03（灭屏/最低），1..100 % -> 0x1E..0xFF。
-                //
-                //
-                // v8: 亮度固定 15%（0x26 / 0xFF），无论驱动传入什么值都返回 15%
-                //
-                Local1 = 0x26
-                PKHR = 0x03
-                PKCM = 0x15
+                // v9: Arg0 自适应 百分比0..100 或 8bit0..255，折算成 10bit DCS 0x51 长写
+                If ((Arg0 <= 0x64))
+                {
+                    Local1 = ((Arg0 * 0x03FF) / 0x64)
+                }
+                Else
+                {
+                    Local1 = ((Arg0 * 0x03FF) / 0xFF)
+                }
+
+                Local2 = (Local1 >> 0x08)
+                Local2 &= 0x03
+                Local1 &= 0xFF
+                PKHR = 0x04
+                PKCM = 0x39
                 PKDS = 0x51
-                PKLV = Local1
+                PKUB = Local2
+                PKLB = Local1
                 EOF = Zero
-                Return (RBUF) /* \_SB_.GPU0.BLCP.RBUF */
+                Return (RBUF)
             }
 
             Method (ROM2, 3, NotSerialized)
@@ -82108,10 +82116,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOM", "SDM835", 0x00000003)
                 Return (RBUF) /* \_SB_.GPU0.DIT2.RBUF */
             }
 
-            Method (BLC2, 1, NotSerialized)
+                        Method (BLC2, 1, NotSerialized)
             {
-                Name (RBUF, Buffer (0x0100){})
-                Return (RBUF) /* \_SB_.GPU0.BLC2.RBUF */
+                // v9: 新一代驱动接口，直接复用 BLCP 的 DCS 0x51 数据包
+                Return (BLCP (Arg0))
             }
 
             Method (ROE1, 3, NotSerialized)
