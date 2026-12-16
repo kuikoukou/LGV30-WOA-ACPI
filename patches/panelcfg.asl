@@ -1,17 +1,16 @@
 Name (PCFG, Buffer(){" 
 <?xml version='1.0' encoding='utf-8'?>
 <PanelName>SW43402</PanelName>
-<PanelDescription>LGD Single DSI Command Mode DSC POLED DV4_0 Revision Panel (1440x2880 24bpp LowPower)</PanelDescription>
 <Group id='Active Timing'>
- <HorizontalActive>1440</HorizontalActive>
- <HorizontalFrontPorch>92</HorizontalFrontPorch>
- <HorizontalBackPorch>48</HorizontalBackPorch>
- <HorizontalSyncPulse>32</HorizontalSyncPulse>
- <HorizontalSyncSkew>0</HorizontalSyncSkew>
- <HorizontalLeftBorder>0</HorizontalLeftBorder>
- <HorizontalRightBorder>0</HorizontalRightBorder>
- <VerticalActive>2880</VerticalActive>
- <VerticalFrontPorch>10</VerticalFrontPorch>
+  <HorizontalActive>1440</HorizontalActive>
+  <HorizontalFrontPorch>92</HorizontalFrontPorch>
+  <HorizontalBackPorch>48</HorizontalBackPorch>
+  <HorizontalSyncPulse>32</HorizontalSyncPulse>
+  <HorizontalSyncSkew>0</HorizontalSyncSkew>
+  <HorizontalLeftBorder>0</HorizontalLeftBorder>
+  <HorizontalRightBorder>0</HorizontalRightBorder>
+  <VerticalActive>2880</VerticalActive>
+  <VerticalFrontPorch>10</VerticalFrontPorch>
  <VerticalBackPorch>25</VerticalBackPorch>
  <VerticalSyncPulse>1</VerticalSyncPulse>
  <VerticalSyncSkew>0</VerticalSyncSkew>
@@ -97,6 +96,8 @@ Name (PCFG, Buffer(){"
     <PMIPowerPmicNumber>1</PMIPowerPmicNumber>
     <PMIPowerPmicModel>21</PMIPowerPmicModel>
     <PMIPowerconfig>1</PMIPowerConfig>
+    <BrightnessMinLuminance>3230</BrightnessMinLuminance>
+    <BrightnessMaxLuminance>4300000</BrightnessMaxLuminance>
     <BacklightMinLuminance>3230</BacklightMinLuminance>
     <BacklightMaxLuminance>4300000</BacklightMaxLuminance>
 </Group>
