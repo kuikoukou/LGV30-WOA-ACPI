@@ -81879,29 +81879,10 @@ DefinitionBlock ("", "DSDT", 2, "QCOM", "SDM835", 0x00000003)
                 // SW43402 实机调光：MIPI DSI DCS Short Write (0x15)，寄存器 0x51，
                 // 单字节亮度值。0 % -> 0x03（灭屏/最低），1..100 % -> 0x1E..0xFF。
                 //
-                If ((Arg0 <= Zero))
-                {
-                    Local1 = 0x03
-                }
-                Else
-                {
-                    If ((Arg0 > 0x64))
-                    {
-                        // 兼容以 0..255 传入亮度的情况，先折算成百分比
-                        Local1 = ((Arg0 * 0x64) / 0xFF)
-                        If ((Local1 > 0x64))
-                        {
-                            Local1 = 0x64
-                        }
-                    }
-                    Else
-                    {
-                        Local1 = Arg0
-                    }
-
-                    Local1 = ((((Local1 - One) * 0xE1) / 0x63) + 0x1E)
-                }
-
+                //
+                // v8: 亮度固定 15%（0x26 / 0xFF），无论驱动传入什么值都返回 15%
+                //
+                Local1 = 0x26
                 PKHR = 0x03
                 PKCM = 0x15
                 PKDS = 0x51
