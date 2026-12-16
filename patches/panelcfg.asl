@@ -76,7 +76,6 @@ Name (PCFG, Buffer(){"
  39 E7 00
  FF 46
  05 29
- 39 51 26
 </DSIInitSequence>
 <DSIUsePostPanelOn>False</DSIUsePostPanelOn>
 <DSIPostInitSequence>
@@ -88,17 +87,17 @@ Name (PCFG, Buffer(){"
  05 10
 </DSITermSequence>
 <Group id='Backlight Configuration'>
- <BacklightType>1</BacklightType>
+ <BacklightType>3</BacklightType>
     <BacklightPmicControlType>2</BacklightPmicControlType>
     <BacklightSteps>100</BacklightSteps>
     <BacklightPMICBankSelect>15</BacklightPMICBankSelect>
     <BacklightPMICPWMFrequency>600000</BacklightPMICPWMFrequency>
-    <BacklightDefault>15</BacklightDefault>
+    <BacklightDefault>80</BacklightDefault>
     <BacklightLowPower>40</BacklightLowPower>
     <PMIPowerPmicNumber>1</PMIPowerPmicNumber>
     <PMIPowerPmicModel>21</PMIPowerPmicModel>
     <PMIPowerconfig>1</PMIPowerConfig>
-    <BrightnessMinLuminance>2000</BrightnessMinLuminance>
-    <BrightnessMaxLuminance>1000000</BrightnessMaxLuminance>
+    <BrightnessMinLuminance>3230</BrightnessMinLuminance>
+    <BrightnessMaxLuminance>4300000</BrightnessMaxLuminance>
 </Group>
 "})
