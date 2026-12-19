@@ -49,6 +49,7 @@ jobs:
           cp -v patches/dsdt.asl        "$J/dsdt.asl"
           cp -v patches/panelcfg.asl    "$J/panelcfg.asl"
           cp -v patches/cust_touch.asl  "$J/cust_touch.asl"
+          cp -v patches/cust_touch_resources.asl "$J/cust_touch_resources.asl"
           cp -v patches/cust_audio.asl  "$J/cust_audio.asl"
           cp -v patches/joan.fdf        "$P/joan.fdf"
           echo "--- 确认 HP 假电池 SSDT 已剔除 ---"
