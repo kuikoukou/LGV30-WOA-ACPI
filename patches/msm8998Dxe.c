@@ -33,56 +33,69 @@
 #include <Protocol/EmbeddedGpio.h>
 #include <Protocol/LoadedImage.h>
 #include <Protocol/PlatformBootManager.h>
-#include <Protocol/EFITlmm.h>
 
 #include "msm8998Dxe.h"
 
 EFI_CPU_ARCH_PROTOCOL     *gCpu;
 
 /*
- * LG V30 (joan) touch power sequencing.
- * STM FTM4 panel: VDD_EN = TLMM GPIO 85, VIO_EN = TLMM GPIO 86, RESET = GPIO 89.
- * The touch controller needs these high (and reset released) or the I2C bus
- * never gets an ACK. Doing it here keeps the pins driven for the whole OS
- * lifetime, since Windows never touches them on this port.
+ * LG V30 (joan) touch power sequencing via TLMM CSRs.
+ *
+ * STM FTM4 panel: VDD_EN = GPIO 85, VIO_EN = GPIO 86, RESET = GPIO 89.
+ * Without these rails the controller never ACKs on I2C, so Windows sees a
+ * dead bus (all reads 0x00). Left driven here so the state survives into
+ * the OS, since nothing on the Windows side owns these pins.
+ *
+ * TLMM per-pin stride is 0x1000: +0x0 CFG (pull[1:0], func[5:2], drv[8:6],
+ * OE=bit9), +0x4 IN_OUT (bit0 = level read, bit1 = level drive).
  */
+#define TLMM_BASE          0x03400000UL
+#define TLMM_CFG(pin)      (TLMM_BASE + 0x1000UL * (pin) + 0x0)
+#define TLMM_INOUT(pin)    (TLMM_BASE + 0x1000UL * (pin) + 0x4)
+#define TLMM_CFG_GPIO_OUT  0x00000200UL   /* func 0, no pull, OE=1 */
+
+STATIC
+VOID
+TlmmPinOut (
+  IN UINT32  Pin,
+  IN UINT32  Level
+  )
+{
+  UINT32  Val;
+
+  MmioWrite32 (TLMM_CFG (Pin), TLMM_CFG_GPIO_OUT);
+
+  Val = MmioRead32 (TLMM_INOUT (Pin));
+  if (Level != 0) {
+    Val |= 0x2;
+  } else {
+    Val &= ~0x2UL;
+  }
+  MmioWrite32 (TLMM_INOUT (Pin), Val);
+}
+
 VOID
 TouchPowerOn (
   IN VOID
   )
 {
-  EFI_STATUS              Status;
-  EFI_QCOM_TLMM_PROTOCOL *Tlmm;
-  UINT32                  Cfg;
-
-  Tlmm  = NULL;
-  Status = gBS->LocateProtocol (&gQcomTlmmProtocolGuid, NULL, (VOID **)&Tlmm);
-  if (EFI_ERROR (Status) || Tlmm == NULL) {
-    DEBUG ((EFI_D_WARN, "msm8998Dxe: TLMM protocol not available (%r)\n", Status));
-    return;
-  }
-
-  /* VDD_EN high */
-  Cfg = EFI_GPIO_CFG (85, 0, GPIO_OUTPUT, GPIO_NO_PULL, GPIO_2MA);
-  Tlmm->ConfigGpio (Cfg, TLMM_GPIO_ENABLE);
-  Tlmm->GpioOut (Cfg, GPIO_HIGH_VALUE);
-
-  /* VIO_EN high */
-  Cfg = EFI_GPIO_CFG (86, 0, GPIO_OUTPUT, GPIO_NO_PULL, GPIO_2MA);
-  Tlmm->ConfigGpio (Cfg, TLMM_GPIO_ENABLE);
-  Tlmm->GpioOut (Cfg, GPIO_HIGH_VALUE);
-
+  /* VDD_EN and VIO_EN high */
+  TlmmPinOut (85, 1);
+  TlmmPinOut (86, 1);
   gBS->Stall (5000);
 
   /* RESET low -> high */
-  Cfg = EFI_GPIO_CFG (89, 0, GPIO_OUTPUT, GPIO_NO_PULL, GPIO_2MA);
-  Tlmm->ConfigGpio (Cfg, TLMM_GPIO_ENABLE);
-  Tlmm->GpioOut (Cfg, GPIO_LOW_VALUE);
+  TlmmPinOut (89, 0);
   gBS->Stall (20000);
-  Tlmm->GpioOut (Cfg, GPIO_HIGH_VALUE);
+  TlmmPinOut (89, 1);
   gBS->Stall (100000);
 
-  DEBUG ((EFI_D_INFO, "msm8998Dxe: touch power rails on (85/86 high, 89 pulsed)\n"));
+  DEBUG ((
+    EFI_D_INFO,
+    "msm8998Dxe: touch rails on (85/86 high, 89 pulsed), CFG85=%08x IN85=%08x\n",
+    MmioRead32 (TLMM_CFG (85)),
+    MmioRead32 (TLMM_INOUT (85))
+    ));
 }
 
 VOID
