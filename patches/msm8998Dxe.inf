@@ -25,7 +25,6 @@
   EmbeddedPkg/EmbeddedPkg.dec
   MdeModulePkg/MdeModulePkg.dec
   MdePkg/MdePkg.dec
-  Platforms/Msm8998FamilyPkg/Msm8998FamilyPkg.dec
 
 [LibraryClasses]
   BaseMemoryLib
@@ -41,7 +40,6 @@
   gEfiDevicePathFromTextProtocolGuid
   gEfiLoadedImageProtocolGuid
   gEfiCpuArchProtocolGuid
-  gQcomTlmmProtocolGuid
 
 [Guids]
   gEfiEndOfDxeEventGroupGuid
