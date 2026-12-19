@@ -52,6 +52,8 @@ jobs:
           cp -v patches/cust_touch_resources.asl "$J/cust_touch_resources.asl"
           cp -v patches/cust_audio.asl  "$J/cust_audio.asl"
           cp -v patches/joan.fdf        "$P/joan.fdf"
+          cp -v patches/msm8998Dxe.c   "src/Platforms/Msm8998FamilyPkg/Drivers/msm8998Dxe/msm8998Dxe.c"
+          cp -v patches/msm8998Dxe.inf "src/Platforms/Msm8998FamilyPkg/Drivers/msm8998Dxe/msm8998Dxe.inf"
           echo "--- 确认 HP 假电池 SSDT 已剔除 ---"
           grep -n "hp-envy-x2-ssdt" "$P/joan.fdf" || true
 
