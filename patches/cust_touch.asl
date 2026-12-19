@@ -10,15 +10,16 @@
 // 原 STFT0521 / 0x10 / LDO6_A+LDO28_A 的资源描述来自 V521 (FTM5)，与本机不兼容。
 //
 
-Device (TSC1)
+Scope (\_SB.I2C5)
 {
+	Device (TSC1)
+	{
 		Name (_HID, "STFT0400")  // _HID: Hardware ID (LG V30 FTM4 专用驱动匹配)
 		Name (_CID, "STFT0521")  // _CID: Compatible ID (兼容 ST 原厂 VHF 驱动)
 		Alias (\_SB.PSUB, _SUB)
-		Name (_DEP, Package (0x02)  // _DEP: Dependencies
+		Name (_DEP, Package (0x01)  // _DEP: Dependencies
             {
-                \_SB.GIO0, 
-                \_SB.I2C5
+                \_SB.GIO0
             })
             Method (_CRS, 0, NotSerialized)  // _CRS: Current Resource Settings
             {
@@ -119,9 +120,9 @@ Device (TSC1)
                 }
             }
 
-            Name (PGID, Buffer (0x0A)
+            Name (PGID, Buffer (0x0F)
             {
-                "\\_SB.TSC1"
+                "\\_SB.I2C5.TSC1"
             })
             Name (DBUF, Buffer (DBFL){})
             CreateByteField (DBUF, Zero, STAT)
@@ -163,4 +164,5 @@ Device (TSC1)
                     \_SB.PEP0.FLD0 = DBUF /* \_SB_.TSC1.DBUF */
                 }
             }
-        }
+	}
+}
